@@ -3043,8 +3043,19 @@ q.oninput=function(){setTab('samples');var s=document.getElementById('search');s
 document.addEventListener('keydown',function(e){if(e.ctrlKey&&e.code==='KeyK'){e.preventDefault();q.focus()}});
 var b=document.createElement('div');b.id='sbar';document.body.appendChild(b);
 function n(s){return data.filter(function(r){return r.status===s}).length}
-function up(){b.textContent='';['🟢 قاعدة بيانات محلية','العينات: '+data.length,'متأخرة: '+n('متأخرة'),'قيد الاختبار: '+n('قيد الاختبار'),new Date().toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long',year:'numeric'}),'الإصدار 6'].forEach(function(t){var x=document.createElement('span');x.textContent=t;b.appendChild(x)})}
+function up(){b.textContent='';['🟢 قاعدة بيانات محلية','العينات: '+data.length,'متأخرة: '+n('متأخرة'),'قيد الاختبار: '+n('قيد الاختبار'),new Date().toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long',year:'numeric'}),'الإصدار 8'].forEach(function(t){var x=document.createElement('span');x.textContent=t;b.appendChild(x)})}
 up();setInterval(up,3000);
+})();</script>
+<script>(function(){
+var d=document.getElementById('tab-dash'),g=document.createElement('div');g.className='g';
+g.innerHTML='<div class="panel"><div class="panel-title">كمية الخرسانة لكل محطة خلط (م³)</div><div class="box"><canvas id="d5"></canvas></div></div><div class="panel"><div class="panel-title">إجمالي المحطات</div><table id="d6"></table></div>';
+d.insertBefore(g,d.children[1]);var c,sel=document.createElement('select');sel.style.cssText='display:block;margin:0 0 12px;padding:9px 12px;border-radius:10px;border:1px solid #e3e9ee;font:700 14px Cairo;min-width:280px';d.insertBefore(sel,g);sel.onchange=function(){draw()};
+function f(v){return v.toLocaleString('en-US',{maximumFractionDigits:1})}
+function draw(){var cur=sel.value,ps=Array.from(new Set(data.map(function(r){return r.proj||''}))).filter(Boolean).sort();sel.innerHTML='';sel.add(new Option('كل المشاريع',''));ps.forEach(function(p){sel.add(new Option(p,p))});sel.value=ps.indexOf(cur)>=0?cur:'';var m={},all=0;data.filter(function(r){return !sel.value||r.proj===sel.value}).forEach(function(r){var k=(r.plant||'').trim()||'غير محدد',q=+r.qty||0;m[k]=(m[k]||0)+q;all+=q});
+var k=Object.keys(m).sort(function(a,b){return m[b]-m[a]});if(c)c.destroy();
+c=new Chart(document.getElementById('d5'),{type:'bar',data:{labels:k,datasets:[{data:k.map(function(x){return +m[x].toFixed(1)}),backgroundColor:'#0f8b7f',borderRadius:6,maxBarThickness:34}]},options:{indexAxis:'y',maintainAspectRatio:false,plugins:{legend:{display:false}}}});
+var T=document.getElementById('d6');T.innerHTML='';k.concat(['الإجمالي']).forEach(function(x){var v=x in m?m[x]:all,tr=T.insertRow();[x,f(v)+' م³',all?(v*100/all).toFixed(1)+'%':'—'].forEach(function(t){tr.insertCell().textContent=t})})}
+var old=window.setTab;window.setTab=function(n){old(n);if(n==='dash')draw()};draw();
 })();</script>
 <script>(function(){if(!window.tmgUpdate)return;var b=document.createElement('button');b.className='tab';b.style.marginTop='auto';b.textContent='⬇️ تحديث';
 b.onclick=async function(e){e.stopPropagation();b.textContent='جاري الفحص...';var m=await window.tmgUpdate();b.textContent='⬇️ تحديث';alert(m)};
