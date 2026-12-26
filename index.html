@@ -3034,6 +3034,18 @@ var old=window.setTab;window.setTab=function(n){if(n!=='dash'){old(n);return}
 document.querySelectorAll('.tab').forEach(function(x){x.classList.toggle('active',x===b)});document.querySelectorAll('.tab-content').forEach(function(c){c.classList.toggle('active',c===d)});draw()};
 var names=old;window.setTab('dash');
 })();</script>
+<style>#header-qr{display:none}#top-q{flex:1;max-width:320px;margin:0 16px;padding:10px 14px;border:1px solid #e3e9ee;border-radius:10px;background:#f1f4f6;color:#152c42;font:14px Cairo}
+#sbar{position:fixed;bottom:0;left:0;right:230px;height:30px;display:flex;gap:22px;align-items:center;padding:0 16px;background:#1b2b3b;color:#cfd9e2;font:12px Cairo;z-index:60;white-space:nowrap;overflow:hidden}
+.tabs{padding-bottom:40px!important}.app{padding-bottom:44px!important}@media print{#sbar,#top-q{display:none!important}}</style>
+<script>(function(){
+var h=document.querySelector('.header'),q=document.createElement('input');q.id='top-q';q.placeholder='🔍 ابحث عن عينة أو مشروع...';h.insertBefore(q,h.children[1]||null);
+q.oninput=function(){setTab('samples');var s=document.getElementById('search');s.value=q.value;render()};
+document.addEventListener('keydown',function(e){if(e.ctrlKey&&e.code==='KeyK'){e.preventDefault();q.focus()}});
+var b=document.createElement('div');b.id='sbar';document.body.appendChild(b);
+function n(s){return data.filter(function(r){return r.status===s}).length}
+function up(){b.textContent='';['🟢 قاعدة بيانات محلية','العينات: '+data.length,'متأخرة: '+n('متأخرة'),'قيد الاختبار: '+n('قيد الاختبار'),new Date().toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long',year:'numeric'}),'الإصدار 6'].forEach(function(t){var x=document.createElement('span');x.textContent=t;b.appendChild(x)})}
+up();setInterval(up,3000);
+})();</script>
 <script>(function(){if(!window.tmgUpdate)return;var b=document.createElement('button');b.className='tab';b.style.marginTop='auto';b.textContent='⬇️ تحديث';
 b.onclick=async function(e){e.stopPropagation();b.textContent='جاري الفحص...';var m=await window.tmgUpdate();b.textContent='⬇️ تحديث';alert(m)};
 var t=document.querySelector('.tabs');t.appendChild(b)})();</script>
