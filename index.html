@@ -3043,7 +3043,7 @@ q.oninput=function(){setTab('samples');var s=document.getElementById('search');s
 document.addEventListener('keydown',function(e){if(e.ctrlKey&&e.code==='KeyK'){e.preventDefault();q.focus()}});
 var b=document.createElement('div');b.id='sbar';document.body.appendChild(b);
 function n(s){return data.filter(function(r){return r.status===s}).length}
-function up(){b.textContent='';['🟢 قاعدة بيانات محلية','العينات: '+data.length,'متأخرة: '+n('متأخرة'),'قيد الاختبار: '+n('قيد الاختبار'),new Date().toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long',year:'numeric'}),'الإصدار 11'].forEach(function(t){var x=document.createElement('span');x.textContent=t;b.appendChild(x)})}
+function up(){b.textContent='';['🟢 قاعدة بيانات محلية','العينات: '+data.length,'متأخرة: '+n('متأخرة'),'قيد الاختبار: '+n('قيد الاختبار'),new Date().toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long',year:'numeric'}),'الإصدار 12'].forEach(function(t){var x=document.createElement('span');x.textContent=t;b.appendChild(x)})}
 up();setInterval(up,3000);
 })();</script>
 <script>(function(){
@@ -3094,7 +3094,7 @@ var add=new Map(),up=new Map(),bad=0;
 rows.forEach(function(row){var low={};Object.keys(row).forEach(function(k){low[k.trim().toLowerCase()]=row[k]});var o={},err=false;
 for(var f in H){var v='';H[f].some(function(h){var x=low[h.toLowerCase()];if(x!==undefined&&String(x).trim()!==''){v=x;return true}});if(v==='')continue;
 if(f==='date'||f==='testDate'){v=iso(v);if(!v)err=true}else if(NUM.indexOf(f)>=0){v=Number(String(v).replace(/,/g,''));if(isNaN(v))err=true}else v=String(v).trim();o[f]=v}
-if(!o.id||err||(!idx.has(o.id)&&!o.date&&!add.has(o.id))){bad++;return}
+if(o.age>365||o.age<0)delete o.age;if(!o.id||err||(!idx.has(o.id)&&!o.date&&!add.has(o.id))){bad++;return}
 if(idx.has(o.id))up.set(o.id,Object.assign(up.get(o.id)||{},o));else add.set(o.id,Object.assign(add.get(o.id)||{},o))});
 var changed=[];up.forEach(function(o,id){var r=idx.get(id);if(Object.keys(o).some(function(k){return String(r[k]==null?'':r[k])!==String(o[k])}))changed.push([r,o])});
 if(!add.size&&!changed.length){alert('مفيش جديد في الملف. سطور مرفوضة: '+bad);return}
@@ -3128,6 +3128,10 @@ setTimeout(function(){if(!confirm('اتأكد إن ملف النسخة الاح�
 data.splice.apply(data,[0,data.length].concat(data.filter(function(x){return x.proj!==p})));save();render();alert('تم الحذف')},1500)};
 document.body.appendChild(m)};
 })();</script>
+<script>(function(){
+var bad=data.filter(function(r){return r.age>365&&r.date});if(!bad.length)return;
+setTimeout(function(){if(!confirm('فيه '+bad.length+' عينة عمرها غير منطقي (تاريخ اتقرا على إنه عدد أيام).\nأصلحها بعمر 28 يوم وتاريخ اختبار = تاريخ الصب + 28؟'))return;
+bad.forEach(function(r){var d=new Date(r.date+'T00:00:00Z');if(isNaN(d))return;r.age=28;d.setUTCDate(d.getUTCDate()+28);r.testDate=d.toISOString().slice(0,10)});save();render();setTab('dash')},1000)})();</script>
 <script>(function(){if(!window.tmgUpdate)return;var b=document.createElement('button');b.className='tab';b.style.marginTop='auto';b.textContent='⬇️ تحديث';
 b.onclick=async function(e){e.stopPropagation();b.textContent='جاري الفحص...';var m=await window.tmgUpdate();b.textContent='⬇️ تحديث';alert(m)};
 var t=document.querySelector('.tabs');t.appendChild(b)})();</script>
