@@ -3043,7 +3043,7 @@ q.oninput=function(){setTab('samples');var s=document.getElementById('search');s
 document.addEventListener('keydown',function(e){if(e.ctrlKey&&e.code==='KeyK'){e.preventDefault();q.focus()}});
 var b=document.createElement('div');b.id='sbar';document.body.appendChild(b);
 function n(s){return data.filter(function(r){return r.status===s}).length}
-function up(){b.textContent='';['🟢 قاعدة بيانات محلية','العينات: '+data.length,'متأخرة: '+n('متأخرة'),'قيد الاختبار: '+n('قيد الاختبار'),new Date().toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long',year:'numeric'}),'الإصدار 9'].forEach(function(t){var x=document.createElement('span');x.textContent=t;b.appendChild(x)})}
+function up(){b.textContent='';['🟢 قاعدة بيانات محلية','العينات: '+data.length,'متأخرة: '+n('متأخرة'),'قيد الاختبار: '+n('قيد الاختبار'),new Date().toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long',year:'numeric'}),'الإصدار 10'].forEach(function(t){var x=document.createElement('span');x.textContent=t;b.appendChild(x)})}
 up();setInterval(up,3000);
 })();</script>
 <script>(function(){
@@ -3107,6 +3107,26 @@ function pick(){var i=document.createElement('input');i.type='file';i.accept='.x
 function tpl(){var wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([Object.keys(H).map(function(k){return H[k][0]})]),'Samples');XLSX.writeFile(wb,'TMG_template.xlsx')}
 var r=document.querySelector('[onclick="restoreData()"]');
 [['📥 استيراد Excel',pick],['📄 نموذج Excel',tpl]].forEach(function(x){var b=document.createElement('button');b.className=r.className;b.textContent=x[0];b.onclick=x[1];r.parentNode.insertBefore(b,r)});
+})();</script>
+<script>(function(){
+var r=document.querySelector('[onclick="restoreData()"]');
+var b=document.createElement('button');b.className=r.className;b.textContent='🗑️ حذف مشروع';r.parentNode.appendChild(b);
+b.onclick=function(){
+var c={};data.forEach(function(x){if(x.proj)c[x.proj]=(c[x.proj]||0)+1});var names=Object.keys(c).sort();
+if(!names.length){alert('مفيش مشاريع');return}
+var m=document.createElement('div');m.style.cssText='position:fixed;inset:0;z-index:9999;background:#0008;display:flex;align-items:center;justify-content:center';
+m.innerHTML='<div style="background:#fff;color:#152c42;padding:22px;border-radius:14px;width:420px;font-family:Cairo;display:flex;flex-direction:column;gap:12px"><b style="font-size:18px">حذف مشروع بعيناته</b><select></select><div class="cnt"></div><input placeholder="اكتب اسم المشروع للتأكيد" style="padding:10px;border:1px solid #ccd;border-radius:8px"><button disabled style="padding:11px;border:0;border-radius:8px;background:#d9363e;color:#fff">نسخة احتياطية ثم حذف</button><button style="padding:9px;border:1px solid #ccd;border-radius:8px;background:#f1f4f6">إلغاء</button></div>';
+var s=m.querySelector('select'),info=m.querySelector('.cnt'),i=m.querySelector('input'),bt=m.querySelectorAll('button');
+s.style.cssText='padding:10px;border-radius:8px';names.forEach(function(n){s.add(new Option(n,n))});
+function up(){bt[0].disabled=i.value.trim()!==s.value.trim();bt[0].style.opacity=bt[0].disabled?.5:1;info.textContent='هيتمسح '+c[s.value]+' عينة'}
+s.onchange=function(){i.value='';up()};i.oninput=up;up();
+bt[1].onclick=function(){m.remove()};
+bt[0].onclick=function(){var p=s.value;
+Array.from(r.parentNode.querySelectorAll('button')).find(function(x){return x.textContent.indexOf('نسخة احتياطية')>=0}).click();
+m.remove();
+setTimeout(function(){if(!confirm('اتأكد إن ملف النسخة الاحتياطية اتحفظ. أمسح '+c[p]+' عينة من "'+p+'"؟'))return;
+data.splice.apply(data,[0,data.length].concat(data.filter(function(x){return x.proj!==p})));save();render();alert('تم الحذف')},1500)};
+document.body.appendChild(m)};
 })();</script>
 <script>(function(){if(!window.tmgUpdate)return;var b=document.createElement('button');b.className='tab';b.style.marginTop='auto';b.textContent='⬇️ تحديث';
 b.onclick=async function(e){e.stopPropagation();b.textContent='جاري الفحص...';var m=await window.tmgUpdate();b.textContent='⬇️ تحديث';alert(m)};
